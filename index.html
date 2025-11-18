@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Matrik</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .matrix {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .matrix input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .operation {
+            margin-bottom: 20px;
+        }
+        .operation label {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 10px;
+        }
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #ff5252;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            text-align: center;
+        }
+        .hidden {
+            display: none;
+        }
+        .size-select {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .size-select div {
+            width: 48%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kalkulator Matrik</h1>
+        <div class="size-select">
+            <div>
+                <label for="sizeA">Ukuran Matrik A:</label>
+                <select id="sizeA" onchange="updateMatrices()">
+                    <option value="2x2">2x2</option>
+                    <option value="3x3">3x3</option>
+                    <option value="2x1">2x1</option>
+                    <option value="1x2">1x2</option>
+                    <option value="3x2">3x2</option>
+                    <option value="2x3">2x3</option>
+                    <option value="3x1">3x1</option>
+                    <option value="1x3">1x3</option>
+                </select>
+            </div>
+            <div>
+                <label for="sizeB">Ukuran Matrik B:</label>
+                <select id="sizeB" onchange="updateMatrices()">
+                    <option value="2x2">2x2</option>
+                    <option value="3x3">3x3</option>
+                    <option value="2x1">2x1</option>
+                    <option value="1x2">1x2</option>
+                    <option value="3x2">3x2</option>
+                    <option value="2x3">2x3</option>
+                    <option value="3x1">3x1</option>
+                    <option value="1x3">1x3</option>
+                </select>
+            </div>
+        </div>
+        
+        <h3>Matrik A</h3>
+        <div id="matrixA" class="matrix"></div>
+        
+        <h3 id="matrixBTitle">Matrik B</h3>
+        <div id="matrixB" class="matrix"></div>
+        
+        <div class="operation">
+            <label><input type="radio" name="operation" value="add" checked onchange="toggleMatrixB()"> Penambahan (+)</label>
+            <label><input type="radio" name="operation" value="subtract" onchange="toggleMatrixB()"> Pengurangan (-)</label>
+            <label><input type="radio" name="operation" value="multiply" onchange="toggleMatrixB()"> Perkalian (*)</label>
+            <label><input type="radio" name="operation" value="divide" onchange="toggleMatrixB()"> Pembagian (/)</label>
+            <label><input type="radio" name="operation" value="determinant" onchange="toggleMatrixB()"> Determinan</label>
+            <label><input type="radio" name="operation" value="inverse" onchange="toggleMatrixB()"> Invers</label>
+        </div>
+        
+        <button onclick="calculate()">Hitung</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function updateMatrices() {
+            const sizeA = document.getElementById('sizeA').value.split('x').map(Number);
+            const sizeB = document.getElementById('sizeB').value.split('x').map(Number);
+            const [rowsA, colsA] = sizeA;
+            const [rowsB, colsB] = sizeB;
+            const matrixA = document.getElementById('matrixA');
+            const matrixB = document.getElementById('matrixB');
+            matrixA.innerHTML = '';
+            matrixB.innerHTML = '';
+            for (let i = 0; i < rowsA * colsA; i++) {
+                matrixA.innerHTML += '<input type="number" value="0">';
+            }
+            for (let i = 0; i < rowsB * colsB; i++) {
+                matrixB.innerHTML += '<input type="number" value="0">';
+            }
+            matrixA.style.gridTemplateColumns = `repeat(${colsA}, 1fr)`;
+            matrixB.style.gridTemplateColumns = `repeat(${colsB}, 1fr)`;
+            toggleMatrixB();
+        }
+
+        function toggleMatrixB() {
+            const operation = document.querySelector('input[name="operation"]:checked').value;
+            const matrixBTitle = document.getElementById('matrixBTitle');
+            const matrixB = document.getElementById('matrixB');
+            if (operation === 'determinant' || operation === 'inverse') {
+                matrixBTitle.classList.add('hidden');
+                matrixB.classList.add('hidden');
+            } else {
+                matrixBTitle.classList.remove('hidden');
+                matrixB.classList.remove('hidden');
+            }
+        }
+
+        function calculate() {
+            const sizeA = document.getElementById('sizeA').value.split('x').map(Number);
+            const sizeB = document.getElementById('sizeB').value.split('x').map(Number);
+            const [rowsA, colsA] = sizeA;
+            const [rowsB, colsB] = sizeB;
+            const operation = document.querySelector('input[name="operation"]:checked').value;
+            const matrixAInputs = document.querySelectorAll('#matrixA input');
+            const matrixA = [];
+            for (let i = 0; i < rowsA; i++) {
+                matrixA[i] = [];
+                for (let j = 0; j < colsA; j++) {
+                    matrixA[i][j] = parseFloat(matrixAInputs[i * colsA + j].value) || 0;
+                }
+            }
+
+            if (operation === 'determinant') {
+                if (rowsA !== colsA) {
+                    document.getElementById('result').innerHTML = '<h3>Determinan:</h3>Hanya untuk matrik persegi (NxN)';
+                    return;
+                }
+                const result = determinant(matrixA);
+                document.getElementById('result').innerHTML = `<h3>Determinan Matrik A:</h3>${result}`;
+            } else if (operation === 'inverse') {
+                if (rowsA !== colsA) {
+                    document.getElementById('result').innerHTML = '<h3>Invers:</h3>Hanya untuk matrik persegi (NxN)';
+                    return;
+                }
+                const result = inverse(matrixA);
+                if (result === null) {
+                    document.getElementById('result').innerHTML = '<h3>Invers:</h3>Tidak dapat dihitung (determinan = 0)';
+                } else {
+                    let resultHTML = '<h3>Invers Matrik A:</h3>';
+                    for (let i = 0; i < rowsA; i++) {
+                        resultHTML += '[';
+                        for (let j = 0; j < colsA; j++) {
+                            resultHTML += result[i][j].toFixed(2) + (j < colsA - 1 ? ', ' : '');
+                        }
+                        resultHTML += ']<br>';
+                    }
+                    document.getElementById('result').innerHTML = resultHTML;
+                }
+            } else {
+                // Binary operations
+                const matrixBInputs = document.querySelectorAll('#matrixB input');
+                const matrixB = [];
+                for (let i = 0; i < rowsB; i++) {
+                    matrixB[i] = [];
+                    for (let j = 0; j < colsB; j++) {
+                        matrixB[i][j] = parseFloat(matrixBInputs[i * colsB + j].value) || 0;
+                    }
+                }
+                let result = [];
+                let resultRows, resultCols;
+                if (operation === 'add' || operation === 'subtract' || operation === 'divide') {
+                    if (rowsA !== rowsB || colsA !== colsB) {
+                        document.getElementById('result').innerHTML = `<h3>Hasil:</h3>Ukuran matrik tidak cocok untuk operasi ini (${rowsA}x${colsA} vs ${rowsB}x${colsB})`;
+                        return;
+                    }
+                    resultRows = rowsA;
+                    resultCols = colsA;
+                    for (let i = 0; i < resultRows; i++) {
+                        result[i] = [];
+                        for (let j = 0; j < resultCols; j++) {
+                            if (operation === 'add') {
+                                result[i][j] = matrixA[i][j] + matrixB[i][j];
+                            } else if (operation === 'subtract') {
+                                result[i][j] = matrixA[i][j] - matrixB[i][j];
+                            } else if (operation === 'divide') {
+                                result[i][j] = matrixB[i][j] !== 0 ? matrixA[i][j] / matrixB[i][j] : 'Tidak dapat dibagi (0)';
+                            }
+                        }
+                    }
+                } else if (operation === 'multiply') {
+                    if (colsA !== rowsB) {
+                        document.getElementById('result').innerHTML = `<h3>Hasil:</h3>Kolom A (${colsA}) harus sama dengan baris B (${rowsB}) untuk perkalian`;
+                        return;
+                    }
+                    resultRows = rowsA;
+                    resultCols = colsB;
+                    for (let i = 0; i < resultRows; i++) {
+                        result[i] = [];
+                        for (let j = 0; j < resultCols; j++) {
+                            result[i][j] = 0;
+                            for (let k = 0; k < colsA; k++) {
+                                result[i][j] += matrixA[i][k] * matrixB[k][j];
+                            }
+                        }
+                    }
+                }
+                let resultHTML = '<h3>Hasil:</h3>';
+                for (let i = 0; i < resultRows; i++) {
+                    resultHTML += '[';
+                    for (let j = 0; j < resultCols; j++) {
+                        resultHTML += result[i][j] + (j < resultCols - 1 ? ', ' : '');
+                    }
+                    resultHTML += ']<br>';
+                }
+                document.getElementById('result').innerHTML = resultHTML;
+            }
+        }
+
+        function determinant(matrix) {
+            const size = matrix.length;
+            if (size === 2) {
+                return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+            } else if (size === 3) {
+                return matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
+                       matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
+                       matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+            }
+            return 0;
+        }
+
+        function inverse(matrix) {
+            const size = matrix.length;
+            const det = determinant(matrix);
+            if (det === 0) return null;
+            const inv = [];
+            if (size === 2) {
+                inv[0] = [matrix[1][1] / det, -matrix[0][1] / det];
+                inv[1] = [-matrix[1][0] / det, matrix[0][0] / det];
+            } else if (size === 3) {
+                const adj = [
+                    [(matrix[1][1]*matrix[2][2] - matrix[1][2]*matrix[2][1]), -(matrix[1][0]*matrix[2][2] - matrix[1][2]*matrix[2][0]), (matrix[1][0]*matrix[2][1] - matrix[1][1]*matrix[2][0])],
+                    [-(matrix[0][1]*matrix[2][2] - matrix[0][2]*matrix[2][1]), (matrix[0][0]*matrix[2][2] - matrix[0][2]*matrix[2][0]), -(matrix[0][0]*matrix[2][1] - matrix[0][1]*matrix[2][0])],
+                    [(matrix[0][1]*matrix[1][2] - matrix[0][2]*matrix[1][1]), -(matrix[0][0]*matrix[1][2] - matrix[0][2]*matrix[1][0]), (matrix[0][0]*matrix[1][1] - matrix[0][1]*matrix[1][0])]
+                ];
+                for (let i = 0; i < 3; i++) {
+                    inv[i] = adj[i].map(x => x / det);
+                }
+            }
+            return inv;
+        }
+
+        // Initialize
+        updateMatrices();
+    </script>
+</body>
+</html>
